@@ -1,0 +1,115 @@
+//// [tests/cases/compiler/numberOperatorChecking.ts] ////
+
+=== operators.d.ts ===
+
+interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
+
+=== use.ts ===
+declare const tag: unique symbol;
+>tag : unique symbol
+
+type Unit<K> = number & { readonly [tag]: K };
+>Unit : Unit<K>
+>[tag] : K
+>tag : unique symbol
+
+type Span = Unit<"span">
+>Span : Span
+
+    & NumberOperator<"+", Span, Span, Span>
+    & NumberOperator<"*", Span, number, Span>;
+type Instant = Unit<"instant">
+>Instant : Instant
+
+    & NumberOperator<"+", Instant, Span, Instant>
+    & NumberOperator<"-", Instant, Instant, Span>;
+type Count = Unit<"count">;
+>Count : Count
+
+declare const span: Span, time: Instant, count: Count;
+>span : Span
+>time : Instant
+>count : Count
+
+declare const either: Span | Instant, maybe: Span | Count;
+>either : Instant | Span
+>maybe : Count | Span
+
+const sum: Span = span + span;
+>sum : Span
+>span + span : number
+>span : Span
+>span : Span
+
+const moved: Instant = time + span;
+>moved : Instant
+>time + span : number
+>time : Instant
+>span : Span
+
+const mixed = either + span;
+>mixed : number
+>either + span : number
+>either : Instant | Span
+>span : Span
+
+const missing = maybe + span;
+>missing : number
+>maybe + span : number
+>maybe : Count | Span
+>span : Span
+
+const wrongOrder = span + time;
+>wrongOrder : number
+>span + time : number
+>span : Span
+>time : Instant
+
+const noScalar = span + 1;
+>noScalar : number
+>span + 1 : number
+>span : Span
+>1 : 1
+
+const wrongUnit = span * count;
+>wrongUnit : number
+>span * count : number
+>span : Span
+>count : Count
+
+const identity: Span = count;
+>identity : Span
+>count : Count
+
+const literal: Span = 1;
+>literal : Span
+>1 : 1
+
+let elapsed = span;
+>elapsed : Span
+>span : Span
+
+elapsed += span;
+>elapsed += span : number
+>elapsed : Span
+>span : Span
+
+let position = time;
+>position : Instant
+>time : Instant
+
+position -= time;
+>position -= time : number
+>position : Instant
+>time : Instant
+
+function preserve<T extends Span>(x: T): T {
+>preserve : <T extends Span>(x: T) => T
+>x : T
+
+    return x + x;
+>x + x : number
+>x : T
+>x : T
+}
+

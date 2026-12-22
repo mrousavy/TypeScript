@@ -1,0 +1,146 @@
+//// [tests/cases/compiler/numberOperatorChecking.ts] ////
+
+=== operators.d.ts ===
+interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Op : Symbol(Op, Decl(operators.d.ts, 0, 25))
+>Left : Symbol(Left, Decl(operators.d.ts, 0, 58))
+>Right : Symbol(Right, Decl(operators.d.ts, 0, 79))
+>Result : Symbol(Result, Decl(operators.d.ts, 0, 101))
+
+=== use.ts ===
+declare const tag: unique symbol;
+>tag : Symbol(tag, Decl(use.ts, 0, 13))
+
+type Unit<K> = number & { readonly [tag]: K };
+>Unit : Symbol(Unit, Decl(use.ts, 0, 33))
+>K : Symbol(K, Decl(use.ts, 1, 10))
+>[tag] : Symbol([tag], Decl(use.ts, 1, 25))
+>tag : Symbol(tag, Decl(use.ts, 0, 13))
+>K : Symbol(K, Decl(use.ts, 1, 10))
+
+type Span = Unit<"span">
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Unit : Symbol(Unit, Decl(use.ts, 0, 33))
+
+    & NumberOperator<"+", Span, Span, Span>
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+
+    & NumberOperator<"*", Span, number, Span>;
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+
+type Instant = Unit<"instant">
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>Unit : Symbol(Unit, Decl(use.ts, 0, 33))
+
+    & NumberOperator<"+", Instant, Span, Instant>
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+
+    & NumberOperator<"-", Instant, Instant, Span>;
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+
+type Count = Unit<"count">;
+>Count : Symbol(Count, Decl(use.ts, 7, 50))
+>Unit : Symbol(Unit, Decl(use.ts, 0, 33))
+
+declare const span: Span, time: Instant, count: Count;
+>span : Symbol(span, Decl(use.ts, 9, 13))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>time : Symbol(time, Decl(use.ts, 9, 25))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>count : Symbol(count, Decl(use.ts, 9, 40))
+>Count : Symbol(Count, Decl(use.ts, 7, 50))
+
+declare const either: Span | Instant, maybe: Span | Count;
+>either : Symbol(either, Decl(use.ts, 10, 13))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>maybe : Symbol(maybe, Decl(use.ts, 10, 37))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>Count : Symbol(Count, Decl(use.ts, 7, 50))
+
+const sum: Span = span + span;
+>sum : Symbol(sum, Decl(use.ts, 12, 5))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+const moved: Instant = time + span;
+>moved : Symbol(moved, Decl(use.ts, 13, 5))
+>Instant : Symbol(Instant, Decl(use.ts, 4, 46))
+>time : Symbol(time, Decl(use.ts, 9, 25))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+const mixed = either + span;
+>mixed : Symbol(mixed, Decl(use.ts, 14, 5))
+>either : Symbol(either, Decl(use.ts, 10, 13))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+const missing = maybe + span;
+>missing : Symbol(missing, Decl(use.ts, 15, 5))
+>maybe : Symbol(maybe, Decl(use.ts, 10, 37))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+const wrongOrder = span + time;
+>wrongOrder : Symbol(wrongOrder, Decl(use.ts, 16, 5))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+>time : Symbol(time, Decl(use.ts, 9, 25))
+
+const noScalar = span + 1;
+>noScalar : Symbol(noScalar, Decl(use.ts, 17, 5))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+const wrongUnit = span * count;
+>wrongUnit : Symbol(wrongUnit, Decl(use.ts, 18, 5))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+>count : Symbol(count, Decl(use.ts, 9, 40))
+
+const identity: Span = count;
+>identity : Symbol(identity, Decl(use.ts, 19, 5))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>count : Symbol(count, Decl(use.ts, 9, 40))
+
+const literal: Span = 1;
+>literal : Symbol(literal, Decl(use.ts, 20, 5))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+
+let elapsed = span;
+>elapsed : Symbol(elapsed, Decl(use.ts, 22, 3))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+elapsed += span;
+>elapsed : Symbol(elapsed, Decl(use.ts, 22, 3))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+let position = time;
+>position : Symbol(position, Decl(use.ts, 24, 3))
+>time : Symbol(time, Decl(use.ts, 9, 25))
+
+position -= time;
+>position : Symbol(position, Decl(use.ts, 24, 3))
+>time : Symbol(time, Decl(use.ts, 9, 25))
+
+function preserve<T extends Span>(x: T): T {
+>preserve : Symbol(preserve, Decl(use.ts, 25, 17))
+>T : Symbol(T, Decl(use.ts, 27, 18))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+>x : Symbol(x, Decl(use.ts, 27, 34))
+>T : Symbol(T, Decl(use.ts, 27, 18))
+>T : Symbol(T, Decl(use.ts, 27, 18))
+
+    return x + x;
+>x : Symbol(x, Decl(use.ts, 27, 34))
+>x : Symbol(x, Decl(use.ts, 27, 34))
+}
+

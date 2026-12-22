@@ -1,0 +1,76 @@
+use.ts(13,7): error TS2322: Type 'number' is not assignable to type 'Span'.
+  Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
+use.ts(14,7): error TS2322: Type 'number' is not assignable to type 'Instant'.
+  Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
+use.ts(20,7): error TS2322: Type 'Count' is not assignable to type 'Span'.
+  Type 'Count' is not assignable to type '{ readonly [tag]: "span"; }'.
+    Types of property '[tag]' are incompatible.
+      Type '"count"' is not assignable to type '"span"'.
+use.ts(21,7): error TS2322: Type 'number' is not assignable to type 'Span'.
+  Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
+use.ts(24,1): error TS2322: Type 'number' is not assignable to type 'Span'.
+  Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
+use.ts(26,1): error TS2322: Type 'number' is not assignable to type 'Instant'.
+  Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
+use.ts(29,5): error TS2322: Type 'number' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'number'.
+
+
+==== operators.d.ts (0 errors) ====
+    interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
+    
+==== use.ts (7 errors) ====
+    declare const tag: unique symbol;
+    type Unit<K> = number & { readonly [tag]: K };
+    type Span = Unit<"span">
+        & NumberOperator<"+", Span, Span, Span>
+        & NumberOperator<"*", Span, number, Span>;
+    type Instant = Unit<"instant">
+        & NumberOperator<"+", Instant, Span, Instant>
+        & NumberOperator<"-", Instant, Instant, Span>;
+    type Count = Unit<"count">;
+    declare const span: Span, time: Instant, count: Count;
+    declare const either: Span | Instant, maybe: Span | Count;
+    
+    const sum: Span = span + span;
+          ~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Span'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
+    const moved: Instant = time + span;
+          ~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Instant'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
+    const mixed = either + span;
+    const missing = maybe + span;
+    const wrongOrder = span + time;
+    const noScalar = span + 1;
+    const wrongUnit = span * count;
+    const identity: Span = count;
+          ~~~~~~~~
+!!! error TS2322: Type 'Count' is not assignable to type 'Span'.
+!!! error TS2322:   Type 'Count' is not assignable to type '{ readonly [tag]: "span"; }'.
+!!! error TS2322:     Types of property '[tag]' are incompatible.
+!!! error TS2322:       Type '"count"' is not assignable to type '"span"'.
+    const literal: Span = 1;
+          ~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Span'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
+    
+    let elapsed = span;
+    elapsed += span;
+    ~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Span'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
+    let position = time;
+    position -= time;
+    ~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Instant'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
+    
+    function preserve<T extends Span>(x: T): T {
+        return x + x;
+        ~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'T'.
+!!! error TS2322:   'T' could be instantiated with an arbitrary type which could be unrelated to 'number'.
+    }
+    

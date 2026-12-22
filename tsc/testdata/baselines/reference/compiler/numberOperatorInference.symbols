@@ -1,0 +1,154 @@
+//// [tests/cases/compiler/numberOperatorInference.ts] ////
+
+=== operators.d.ts ===
+interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Op : Symbol(Op, Decl(operators.d.ts, 0, 25))
+>Left : Symbol(Left, Decl(operators.d.ts, 0, 58))
+>Right : Symbol(Right, Decl(operators.d.ts, 0, 79))
+>Result : Symbol(Result, Decl(operators.d.ts, 0, 101))
+
+=== geometry.ts ===
+declare const unit: unique symbol;
+>unit : Symbol(unit, Decl(geometry.ts, 0, 13))
+
+type Measure<Name> = number & { readonly [unit]: Name };
+>Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
+>Name : Symbol(Name, Decl(geometry.ts, 1, 13))
+>[unit] : Symbol([unit], Decl(geometry.ts, 1, 31))
+>unit : Symbol(unit, Decl(geometry.ts, 0, 13))
+>Name : Symbol(Name, Decl(geometry.ts, 1, 13))
+
+export type Duration = Measure<"duration">;
+>Duration : Symbol(Duration, Decl(geometry.ts, 1, 56))
+>Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
+
+export type Speed = Measure<"speed">;
+>Speed : Symbol(Speed, Decl(geometry.ts, 3, 43))
+>Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
+
+export type Length = Measure<"length">
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
+
+    & NumberOperator<"+", Length, Length, Length>
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+
+    & NumberOperator<"*", Length, number, Length>
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+
+    & NumberOperator<"*", number, Length, Length>
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+
+    & NumberOperator<"/", Length, Duration, Speed>;
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Duration : Symbol(Duration, Decl(geometry.ts, 1, 56))
+>Speed : Symbol(Speed, Decl(geometry.ts, 3, 43))
+
+export type Position = Measure<"position">
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+>Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
+
+    & NumberOperator<"-", Position, Position, Length>
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+
+    & NumberOperator<"+", Position, Length, Position>;
+>NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+>Length : Symbol(Length, Decl(geometry.ts, 4, 37))
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+
+export const start = 3 as Position;
+>start : Symbol(start, Decl(geometry.ts, 15, 12))
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+
+export const end = 9 as Position;
+>end : Symbol(end, Decl(geometry.ts, 16, 12))
+>Position : Symbol(Position, Decl(geometry.ts, 9, 51))
+
+export const elapsed = 2 as Duration;
+>elapsed : Symbol(elapsed, Decl(geometry.ts, 17, 12))
+>Duration : Symbol(Duration, Decl(geometry.ts, 1, 56))
+
+=== travel.ts ===
+import { start, end, elapsed, type Length } from "./geometry";
+>start : Symbol(start, Decl(travel.ts, 0, 8))
+>end : Symbol(end, Decl(travel.ts, 0, 15))
+>elapsed : Symbol(elapsed, Decl(travel.ts, 0, 20))
+>Length : Symbol(Length, Decl(travel.ts, 0, 29))
+
+export const distance = end - start;
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+>end : Symbol(end, Decl(travel.ts, 0, 15))
+>start : Symbol(start, Decl(travel.ts, 0, 8))
+
+export const speed = distance / elapsed;
+>speed : Symbol(speed, Decl(travel.ts, 3, 12))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+>elapsed : Symbol(elapsed, Decl(travel.ts, 0, 20))
+
+export const sum = distance + distance;
+>sum : Symbol(sum, Decl(travel.ts, 4, 12))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+
+export const points = [start + distance, end];
+>points : Symbol(points, Decl(travel.ts, 5, 12))
+>start : Symbol(start, Decl(travel.ts, 0, 8))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+>end : Symbol(end, Decl(travel.ts, 0, 15))
+
+export const scaled = [distance * 2, 2 * distance];
+>scaled : Symbol(scaled, Decl(travel.ts, 6, 12))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+
+export const label = distance + " m";
+>label : Symbol(label, Decl(travel.ts, 7, 12))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+
+export const unmarked = elapsed + elapsed;
+>unmarked : Symbol(unmarked, Decl(travel.ts, 8, 12))
+>elapsed : Symbol(elapsed, Decl(travel.ts, 0, 20))
+>elapsed : Symbol(elapsed, Decl(travel.ts, 0, 20))
+
+export function twice<T extends Length>(x: T) {
+>twice : Symbol(twice, Decl(travel.ts, 8, 42))
+>T : Symbol(T, Decl(travel.ts, 10, 22))
+>Length : Symbol(Length, Decl(travel.ts, 0, 29))
+>x : Symbol(x, Decl(travel.ts, 10, 40))
+>T : Symbol(T, Decl(travel.ts, 10, 22))
+
+    return x + x;
+>x : Symbol(x, Decl(travel.ts, 10, 40))
+>x : Symbol(x, Decl(travel.ts, 10, 40))
+}
+export function wide<T extends number>(x: T) {
+>wide : Symbol(wide, Decl(travel.ts, 12, 1))
+>T : Symbol(T, Decl(travel.ts, 13, 21))
+>x : Symbol(x, Decl(travel.ts, 13, 39))
+>T : Symbol(T, Decl(travel.ts, 13, 21))
+
+    return x + x;
+>x : Symbol(x, Decl(travel.ts, 13, 39))
+>x : Symbol(x, Decl(travel.ts, 13, 39))
+}
+export let total = distance;
+>total : Symbol(total, Decl(travel.ts, 16, 10))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+
+total += distance;
+>total : Symbol(total, Decl(travel.ts, 16, 10))
+>distance : Symbol(distance, Decl(travel.ts, 2, 12))
+
