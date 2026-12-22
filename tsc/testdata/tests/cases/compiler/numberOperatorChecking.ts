@@ -3,9 +3,6 @@
 // @strict: true
 // @noEmit: true
 
-// @filename: operators.d.ts
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
-
 // @filename: use.ts
 declare const tag: unique symbol;
 type Unit<K> = number & { readonly [tag]: K };
@@ -36,4 +33,17 @@ position -= time;
 
 function preserve<T extends Span>(x: T): T {
     return x + x;
+}
+
+function accumulate(values: Span[]) {
+    let total = span;
+    for (const value of values) total = total + value;
+    return total;
+}
+
+function invalidLoop(repeat: boolean) {
+    let total;
+    total = span;
+    while (repeat) total = total + count;
+    return total;
 }

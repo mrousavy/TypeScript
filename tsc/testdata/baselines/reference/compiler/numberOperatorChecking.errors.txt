@@ -1,25 +1,23 @@
-use.ts(13,7): error TS2322: Type 'number' is not assignable to type 'Span'.
-  Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
-use.ts(14,7): error TS2322: Type 'number' is not assignable to type 'Instant'.
-  Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
+use.ts(16,17): error TS2365: Operator '+' cannot be applied to types 'Count | Span' and 'Span'.
+use.ts(17,20): error TS2365: Operator '+' cannot be applied to types 'Span' and 'Instant'.
+use.ts(18,18): error TS2365: Operator '+' cannot be applied to types 'Span' and '1'.
+use.ts(19,19): error TS2365: Operator '*' cannot be applied to types 'Span' and 'Count'.
 use.ts(20,7): error TS2322: Type 'Count' is not assignable to type 'Span'.
   Type 'Count' is not assignable to type '{ readonly [tag]: "span"; }'.
     Types of property '[tag]' are incompatible.
       Type '"count"' is not assignable to type '"span"'.
 use.ts(21,7): error TS2322: Type 'number' is not assignable to type 'Span'.
   Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
-use.ts(24,1): error TS2322: Type 'number' is not assignable to type 'Span'.
-  Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
-use.ts(26,1): error TS2322: Type 'number' is not assignable to type 'Instant'.
-  Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
-use.ts(29,5): error TS2322: Type 'number' is not assignable to type 'T'.
-  'T' could be instantiated with an arbitrary type which could be unrelated to 'number'.
+use.ts(26,1): error TS2322: Type 'Span' is not assignable to type 'Instant'.
+  Type 'Span' is not assignable to type '{ readonly [tag]: "instant"; }'.
+    Types of property '[tag]' are incompatible.
+      Type '"span"' is not assignable to type '"instant"'.
+use.ts(29,5): error TS2322: Type 'Span' is not assignable to type 'T'.
+  'Span' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Span'.
+use.ts(41,28): error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count'.
 
 
-==== operators.d.ts (0 errors) ====
-    interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
-    
-==== use.ts (7 errors) ====
+==== use.ts (9 errors) ====
     declare const tag: unique symbol;
     type Unit<K> = number & { readonly [tag]: K };
     type Span = Unit<"span">
@@ -33,18 +31,20 @@ use.ts(29,5): error TS2322: Type 'number' is not assignable to type 'T'.
     declare const either: Span | Instant, maybe: Span | Count;
     
     const sum: Span = span + span;
-          ~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Span'.
-!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
     const moved: Instant = time + span;
-          ~~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Instant'.
-!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
     const mixed = either + span;
     const missing = maybe + span;
+                    ~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Count | Span' and 'Span'.
     const wrongOrder = span + time;
+                       ~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Span' and 'Instant'.
     const noScalar = span + 1;
+                     ~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Span' and '1'.
     const wrongUnit = span * count;
+                      ~~~~~~~~~~~~
+!!! error TS2365: Operator '*' cannot be applied to types 'Span' and 'Count'.
     const identity: Span = count;
           ~~~~~~~~
 !!! error TS2322: Type 'Count' is not assignable to type 'Span'.
@@ -58,19 +58,33 @@ use.ts(29,5): error TS2322: Type 'number' is not assignable to type 'T'.
     
     let elapsed = span;
     elapsed += span;
-    ~~~~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Span'.
-!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "span"; }'.
     let position = time;
     position -= time;
     ~~~~~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Instant'.
-!!! error TS2322:   Type 'number' is not assignable to type '{ readonly [tag]: "instant"; }'.
+!!! error TS2322: Type 'Span' is not assignable to type 'Instant'.
+!!! error TS2322:   Type 'Span' is not assignable to type '{ readonly [tag]: "instant"; }'.
+!!! error TS2322:     Types of property '[tag]' are incompatible.
+!!! error TS2322:       Type '"span"' is not assignable to type '"instant"'.
     
     function preserve<T extends Span>(x: T): T {
         return x + x;
         ~~~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'T'.
-!!! error TS2322:   'T' could be instantiated with an arbitrary type which could be unrelated to 'number'.
+!!! error TS2322: Type 'Span' is not assignable to type 'T'.
+!!! error TS2322:   'Span' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Span'.
+    }
+    
+    function accumulate(values: Span[]) {
+        let total = span;
+        for (const value of values) total = total + value;
+        return total;
+    }
+    
+    function invalidLoop(repeat: boolean) {
+        let total;
+        total = span;
+        while (repeat) total = total + count;
+                               ~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count'.
+        return total;
     }
     

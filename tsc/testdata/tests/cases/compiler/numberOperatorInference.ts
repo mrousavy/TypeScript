@@ -3,9 +3,6 @@
 // @strict: true
 // @declaration: true
 
-// @filename: operators.d.ts
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
-
 // @filename: geometry.ts
 declare const unit: unique symbol;
 type Measure<Name> = number & { readonly [unit]: Name };

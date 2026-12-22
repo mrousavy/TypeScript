@@ -820,6 +820,7 @@ type Checker struct {
 	globalBooleanType                           *Type
 	globalRegExpType                            *Type
 	globalThisType                              *Type
+	globalNumberOperatorType                    *Type
 	anyArrayType                                *Type
 	autoArrayType                               *Type
 	anyReadonlyArrayType                        *Type
@@ -1412,6 +1413,7 @@ func (c *Checker) initializeChecker() {
 	}
 	c.anyReadonlyArrayType = c.createTypeFromGenericGlobalType(c.globalReadonlyArrayType, []*Type{c.anyType})
 	c.globalThisType = c.getGlobalType("ThisType", 1 /*arity*/, false /*reportErrors*/)
+	c.globalNumberOperatorType = c.getGlobalType("NumberOperator", 4 /*arity*/, false /*reportErrors*/)
 	// Now merge global ambient module declarations
 	for _, symbol := range ambientModuleSymbols {
 		c.mergeGlobalSymbol(symbol)
@@ -12674,6 +12676,9 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			resultType = c.errorType
 		}
 		if leftOk && rightOk {
+			if resultType == c.numberType {
+				resultType = c.checkNumberOperator(left, operator, leftType, rightType, errorNode)
+			}
 			c.checkAssignmentOperator(left, operator, right, leftType, resultType)
 			switch operator {
 			case ast.KindLessThanLessThanToken, ast.KindLessThanLessThanEqualsToken, ast.KindGreaterThanGreaterThanToken,
@@ -12729,6 +12734,9 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 				return c.isTypeAssignableToKind(left, closeEnoughKind) && c.isTypeAssignableToKind(right, closeEnoughKind)
 			})
 			return c.anyType
+		}
+		if resultType == c.numberType {
+			resultType = c.checkNumberOperator(left, operator, leftType, rightType, errorNode)
 		}
 		if operator == ast.KindPlusEqualsToken {
 			c.checkAssignmentOperator(left, operator, right, leftType, resultType)

@@ -1,0 +1,153 @@
+//// [tests/cases/compiler/numberOperatorSafety.ts] ////
+
+=== library.d.ts ===
+type Measure<Tag> = number & { readonly unit: Tag };
+>Measure : Measure<Tag>
+>unit : Tag
+
+type Length = Measure<"length"> & NumberOperator<"+", Length, Length, Length>;
+>Length : Length
+
+type Optional = number & { readonly unit?: "optional" } & NumberOperator<"+", Optional, Optional, Length>;
+>Optional : Optional
+>unit : "optional" | undefined
+
+type Invalid<T extends number> = Measure<"invalid"> & NumberOperator<"+", Measure<"invalid">, Measure<"invalid">, T>;
+>Invalid : Invalid<T>
+
+declare class Box { private tag: string; }
+>Box : Box
+>tag : string
+
+declare const instance: Invalid<number & Box>;
+>instance : Invalid<number & Box>
+
+declare const precise: Invalid<1>;
+>precise : Invalid<1>
+
+declare const callable: Invalid<number & { readonly run: () => void }>;
+>callable : Invalid<number & { readonly run: () => void; }>
+>run : () => void
+
+declare const wrong: Invalid<string>;
+>wrong : Invalid<string>
+
+declare const ambiguous: Length & NumberOperator<"+", Length, Length, number>;
+>ambiguous : number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>
+
+=== use.ts ===
+const raw: Optional = 1;
+>raw : Optional
+>1 : 1
+
+const forged: Length = raw + raw;
+>forged : Length
+>raw + raw : number
+>raw : Optional
+>raw : Optional
+
+const object = instance + instance;
+>object : any
+>instance + instance : any
+>instance : Invalid<number & Box>
+>instance : Invalid<number & Box>
+
+const literal = precise + precise;
+>literal : any
+>precise + precise : any
+>precise : Invalid<1>
+>precise : Invalid<1>
+
+const method = callable + callable;
+>method : any
+>callable + callable : any
+>callable : Invalid<number & { readonly run: () => void; }>
+>callable : Invalid<number & { readonly run: () => void; }>
+
+const nonNumeric = wrong + wrong;
+>nonNumeric : any
+>wrong + wrong : any
+>wrong : Invalid<string>
+>wrong : Invalid<string>
+
+const conflict = ambiguous + ambiguous;
+>conflict : any
+>ambiguous + ambiguous : any
+>ambiguous : number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>
+>ambiguous : number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>
+
+declare const lengthValue: Length;
+>lengthValue : Length
+
+declare const box: { get value(): Length; set value(v: NoInfer<Length>) };
+>box : { get value(): Length; set value(v: NoInfer<Length>); }
+>value : Length
+>value : Length
+>v : NoInfer<Length>
+
+(box.value) += lengthValue;
+>(box.value) += lengthValue : Length
+>(box.value) : Length
+>box.value : Length
+>box : { get value(): Length; set value(v: NoInfer<Length>); }
+>value : Length
+>lengthValue : Length
+
+box["value"] += lengthValue;
+>box["value"] += lengthValue : Length
+>box["value"] : Length
+>box : { get value(): Length; set value(v: NoInfer<Length>); }
+>"value" : "value"
+>lengthValue : Length
+
+declare const mixed: { get value(): number; set value(v: Length) };
+>mixed : { get value(): number; set value(v: Length); }
+>value : number
+>value : number
+>v : Length
+
+mixed["value"] += lengthValue;
+>mixed["value"] += lengthValue : number
+>mixed["value"] : Length
+>mixed : { get value(): number; set value(v: Length); }
+>"value" : "value"
+>lengthValue : Length
+
+declare const writeOnly: { set value(v: Length) };
+>writeOnly : { value: Length; }
+>value : Length
+>v : Length
+
+writeOnly.value += lengthValue;
+>writeOnly.value += lengthValue : number
+>writeOnly.value : Length
+>writeOnly : { value: Length; }
+>value : Length
+>lengthValue : Length
+
+declare const choices: { x: number; y: Length };
+>choices : { x: number; y: Length; }
+>x : number
+>y : Length
+
+declare const key: "x" | "y";
+>key : "x" | "y"
+
+choices[key] += lengthValue;
+>choices[key] += lengthValue : number
+>choices[key] : number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length>
+>choices : { x: number; y: Length; }
+>key : "x" | "y"
+>lengthValue : Length
+
+function genericResult<T>(input: Invalid<number & { readonly member: T }>) {
+>genericResult : <T>(input: Invalid<number & { readonly member: T; }>) => any
+>input : Invalid<number & { readonly member: T; }>
+>member : T
+
+    return input + input;
+>input + input : any
+>input : Invalid<number & { readonly member: T; }>
+>input : Invalid<number & { readonly member: T; }>
+}
+

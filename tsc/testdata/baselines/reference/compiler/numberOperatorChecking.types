@@ -1,9 +1,5 @@
 //// [tests/cases/compiler/numberOperatorChecking.ts] ////
 
-=== operators.d.ts ===
-
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
-
 === use.ts ===
 declare const tag: unique symbol;
 >tag : unique symbol
@@ -37,43 +33,43 @@ declare const either: Span | Instant, maybe: Span | Count;
 
 const sum: Span = span + span;
 >sum : Span
->span + span : number
+>span + span : Span
 >span : Span
 >span : Span
 
 const moved: Instant = time + span;
 >moved : Instant
->time + span : number
+>time + span : Instant
 >time : Instant
 >span : Span
 
 const mixed = either + span;
->mixed : number
->either + span : number
+>mixed : Instant | Span
+>either + span : Instant | Span
 >either : Instant | Span
 >span : Span
 
 const missing = maybe + span;
->missing : number
->maybe + span : number
+>missing : any
+>maybe + span : any
 >maybe : Count | Span
 >span : Span
 
 const wrongOrder = span + time;
->wrongOrder : number
->span + time : number
+>wrongOrder : any
+>span + time : any
 >span : Span
 >time : Instant
 
 const noScalar = span + 1;
->noScalar : number
->span + 1 : number
+>noScalar : any
+>span + 1 : any
 >span : Span
 >1 : 1
 
 const wrongUnit = span * count;
->wrongUnit : number
->span * count : number
+>wrongUnit : any
+>span * count : any
 >span : Span
 >count : Count
 
@@ -90,7 +86,7 @@ let elapsed = span;
 >span : Span
 
 elapsed += span;
->elapsed += span : number
+>elapsed += span : Span
 >elapsed : Span
 >span : Span
 
@@ -99,7 +95,7 @@ let position = time;
 >time : Instant
 
 position -= time;
->position -= time : number
+>position -= time : Span
 >position : Instant
 >time : Instant
 
@@ -108,8 +104,53 @@ function preserve<T extends Span>(x: T): T {
 >x : T
 
     return x + x;
->x + x : number
+>x + x : Span
 >x : T
 >x : T
+}
+
+function accumulate(values: Span[]) {
+>accumulate : (values: Span[]) => Span
+>values : Span[]
+
+    let total = span;
+>total : Span
+>span : Span
+
+    for (const value of values) total = total + value;
+>value : Span
+>values : Span[]
+>total = total + value : Span
+>total : Span
+>total + value : Span
+>total : Span
+>value : Span
+
+    return total;
+>total : Span
+}
+
+function invalidLoop(repeat: boolean) {
+>invalidLoop : (repeat: boolean) => Span
+>repeat : boolean
+
+    let total;
+>total : any
+
+    total = span;
+>total = span : Span
+>total : any
+>span : Span
+
+    while (repeat) total = total + count;
+>repeat : boolean
+>total = total + count : any
+>total : any
+>total + count : any
+>total : Span
+>count : Count
+
+    return total;
+>total : Span
 }
 

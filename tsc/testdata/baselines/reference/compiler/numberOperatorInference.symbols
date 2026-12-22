@@ -1,13 +1,5 @@
 //// [tests/cases/compiler/numberOperatorInference.ts] ////
 
-=== operators.d.ts ===
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
->Op : Symbol(Op, Decl(operators.d.ts, 0, 25))
->Left : Symbol(Left, Decl(operators.d.ts, 0, 58))
->Right : Symbol(Right, Decl(operators.d.ts, 0, 79))
->Result : Symbol(Result, Decl(operators.d.ts, 0, 101))
-
 === geometry.ts ===
 declare const unit: unique symbol;
 >unit : Symbol(unit, Decl(geometry.ts, 0, 13))
@@ -32,23 +24,23 @@ export type Length = Measure<"length">
 >Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
 
     & NumberOperator<"+", Length, Length, Length>
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 
     & NumberOperator<"*", Length, number, Length>
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 
     & NumberOperator<"*", number, Length, Length>
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 
     & NumberOperator<"/", Length, Duration, Speed>;
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 >Duration : Symbol(Duration, Decl(geometry.ts, 1, 56))
 >Speed : Symbol(Speed, Decl(geometry.ts, 3, 43))
@@ -58,13 +50,13 @@ export type Position = Measure<"position">
 >Measure : Symbol(Measure, Decl(geometry.ts, 0, 34))
 
     & NumberOperator<"-", Position, Position, Length>
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Position : Symbol(Position, Decl(geometry.ts, 9, 51))
 >Position : Symbol(Position, Decl(geometry.ts, 9, 51))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 
     & NumberOperator<"+", Position, Length, Position>;
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Position : Symbol(Position, Decl(geometry.ts, 9, 51))
 >Length : Symbol(Length, Decl(geometry.ts, 4, 37))
 >Position : Symbol(Position, Decl(geometry.ts, 9, 51))

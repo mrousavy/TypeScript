@@ -1,9 +1,5 @@
 //// [tests/cases/compiler/numberOperatorInference.ts] ////
 
-=== operators.d.ts ===
-
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
-
 === geometry.ts ===
 declare const unit: unique symbol;
 >unit : unique symbol
@@ -56,45 +52,45 @@ import { start, end, elapsed, type Length } from "./geometry";
 >Length : any
 
 export const distance = end - start;
->distance : number
->end - start : number
+>distance : Length
+>end - start : Length
 >end : import("./geometry").Position
 >start : import("./geometry").Position
 
 export const speed = distance / elapsed;
->speed : number
->distance / elapsed : number
->distance : number
+>speed : import("./geometry").Speed
+>distance / elapsed : import("./geometry").Speed
+>distance : Length
 >elapsed : import("./geometry").Duration
 
 export const sum = distance + distance;
->sum : number
->distance + distance : number
->distance : number
->distance : number
+>sum : Length
+>distance + distance : Length
+>distance : Length
+>distance : Length
 
 export const points = [start + distance, end];
->points : number[]
->[start + distance, end] : number[]
->start + distance : number
+>points : import("./geometry").Position[]
+>[start + distance, end] : import("./geometry").Position[]
+>start + distance : import("./geometry").Position
 >start : import("./geometry").Position
->distance : number
+>distance : Length
 >end : import("./geometry").Position
 
 export const scaled = [distance * 2, 2 * distance];
->scaled : number[]
->[distance * 2, 2 * distance] : number[]
->distance * 2 : number
->distance : number
+>scaled : Length[]
+>[distance * 2, 2 * distance] : Length[]
+>distance * 2 : Length
+>distance : Length
 >2 : 2
->2 * distance : number
+>2 * distance : Length
 >2 : 2
->distance : number
+>distance : Length
 
 export const label = distance + " m";
 >label : string
 >distance + " m" : string
->distance : number
+>distance : Length
 >" m" : " m"
 
 export const unmarked = elapsed + elapsed;
@@ -104,11 +100,11 @@ export const unmarked = elapsed + elapsed;
 >elapsed : import("./geometry").Duration
 
 export function twice<T extends Length>(x: T) {
->twice : <T extends Length>(x: T) => number
+>twice : <T extends Length>(x: T) => Length
 >x : T
 
     return x + x;
->x + x : number
+>x + x : Length
 >x : T
 >x : T
 }
@@ -122,11 +118,11 @@ export function wide<T extends number>(x: T) {
 >x : T
 }
 export let total = distance;
->total : number
->distance : number
+>total : Length
+>distance : Length
 
 total += distance;
->total += distance : number
->total : number
->distance : number
+>total += distance : Length
+>total : Length
+>distance : Length
 

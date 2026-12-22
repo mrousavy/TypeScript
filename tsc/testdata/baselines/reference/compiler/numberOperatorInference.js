@@ -1,8 +1,5 @@
 //// [tests/cases/compiler/numberOperatorInference.ts] ////
 
-//// [operators.d.ts]
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
-
 //// [geometry.ts]
 declare const unit: unique symbol;
 type Measure<Name> = number & { readonly [unit]: Name };
@@ -82,13 +79,13 @@ export declare const elapsed: Duration;
 export {};
 //// [travel.d.ts]
 import { type Length } from "./geometry";
-export declare const distance: number;
-export declare const speed: number;
-export declare const sum: number;
-export declare const points: number[];
-export declare const scaled: number[];
+export declare const distance: Length;
+export declare const speed: import("./geometry").Speed;
+export declare const sum: Length;
+export declare const points: import("./geometry").Position[];
+export declare const scaled: Length[];
 export declare const label: string;
 export declare const unmarked: number;
-export declare function twice<T extends Length>(x: T): number;
+export declare function twice<T extends Length>(x: T): Length;
 export declare function wide<T extends number>(x: T): number;
-export declare let total: number;
+export declare let total: Length;

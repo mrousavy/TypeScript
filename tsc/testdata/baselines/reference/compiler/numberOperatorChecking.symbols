@@ -1,13 +1,5 @@
 //// [tests/cases/compiler/numberOperatorChecking.ts] ////
 
-=== operators.d.ts ===
-interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
->Op : Symbol(Op, Decl(operators.d.ts, 0, 25))
->Left : Symbol(Left, Decl(operators.d.ts, 0, 58))
->Right : Symbol(Right, Decl(operators.d.ts, 0, 79))
->Result : Symbol(Result, Decl(operators.d.ts, 0, 101))
-
 === use.ts ===
 declare const tag: unique symbol;
 >tag : Symbol(tag, Decl(use.ts, 0, 13))
@@ -24,13 +16,13 @@ type Span = Unit<"span">
 >Unit : Symbol(Unit, Decl(use.ts, 0, 33))
 
     & NumberOperator<"+", Span, Span, Span>
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
 
     & NumberOperator<"*", Span, number, Span>;
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
 
@@ -39,13 +31,13 @@ type Instant = Unit<"instant">
 >Unit : Symbol(Unit, Decl(use.ts, 0, 33))
 
     & NumberOperator<"+", Instant, Span, Instant>
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Instant : Symbol(Instant, Decl(use.ts, 4, 46))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
 >Instant : Symbol(Instant, Decl(use.ts, 4, 46))
 
     & NumberOperator<"-", Instant, Instant, Span>;
->NumberOperator : Symbol(NumberOperator, Decl(operators.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
 >Instant : Symbol(Instant, Decl(use.ts, 4, 46))
 >Instant : Symbol(Instant, Decl(use.ts, 4, 46))
 >Span : Symbol(Span, Decl(use.ts, 1, 46))
@@ -142,5 +134,46 @@ function preserve<T extends Span>(x: T): T {
     return x + x;
 >x : Symbol(x, Decl(use.ts, 27, 34))
 >x : Symbol(x, Decl(use.ts, 27, 34))
+}
+
+function accumulate(values: Span[]) {
+>accumulate : Symbol(accumulate, Decl(use.ts, 29, 1))
+>values : Symbol(values, Decl(use.ts, 31, 20))
+>Span : Symbol(Span, Decl(use.ts, 1, 46))
+
+    let total = span;
+>total : Symbol(total, Decl(use.ts, 32, 7))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+    for (const value of values) total = total + value;
+>value : Symbol(value, Decl(use.ts, 33, 14))
+>values : Symbol(values, Decl(use.ts, 31, 20))
+>total : Symbol(total, Decl(use.ts, 32, 7))
+>total : Symbol(total, Decl(use.ts, 32, 7))
+>value : Symbol(value, Decl(use.ts, 33, 14))
+
+    return total;
+>total : Symbol(total, Decl(use.ts, 32, 7))
+}
+
+function invalidLoop(repeat: boolean) {
+>invalidLoop : Symbol(invalidLoop, Decl(use.ts, 35, 1))
+>repeat : Symbol(repeat, Decl(use.ts, 37, 21))
+
+    let total;
+>total : Symbol(total, Decl(use.ts, 38, 7))
+
+    total = span;
+>total : Symbol(total, Decl(use.ts, 38, 7))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+    while (repeat) total = total + count;
+>repeat : Symbol(repeat, Decl(use.ts, 37, 21))
+>total : Symbol(total, Decl(use.ts, 38, 7))
+>total : Symbol(total, Decl(use.ts, 38, 7))
+>count : Symbol(count, Decl(use.ts, 9, 40))
+
+    return total;
+>total : Symbol(total, Decl(use.ts, 38, 7))
 }
 
