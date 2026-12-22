@@ -1682,6 +1682,12 @@ type NoInfer<T> = intrinsic;
 interface ThisType<T> {}
 
 /**
+ * Marker for arithmetic on branded numbers. A brand that is intersected with this type declares
+ * that applying `Op` to a `Left` and a `Right` operand, in that order, produces a `Result`.
+ */
+interface NumberOperator<Op extends "+" | "-" | "*" | "/", Left extends number, Right extends number, Result extends number> {}
+
+/**
  * Stores types to be used with WeakSet, WeakMap, WeakRef, and FinalizationRegistry
  */
 interface WeakKeyTypes {

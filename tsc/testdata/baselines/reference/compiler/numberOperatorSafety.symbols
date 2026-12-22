@@ -1,0 +1,198 @@
+//// [tests/cases/compiler/numberOperatorSafety.ts] ////
+
+=== library.d.ts ===
+type Measure<Tag> = number & { readonly unit: Tag };
+>Measure : Symbol(Measure, Decl(library.d.ts, 0, 0))
+>Tag : Symbol(Tag, Decl(library.d.ts, 0, 13))
+>unit : Symbol(unit, Decl(library.d.ts, 0, 30))
+>Tag : Symbol(Tag, Decl(library.d.ts, 0, 13))
+
+type Length = Measure<"length"> & NumberOperator<"+", Length, Length, Length>;
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>Measure : Symbol(Measure, Decl(library.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+type Optional = number & { readonly unit?: "optional" } & NumberOperator<"+", Optional, Optional, Length>;
+>Optional : Symbol(Optional, Decl(library.d.ts, 1, 78))
+>unit : Symbol(unit, Decl(library.d.ts, 2, 26))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
+>Optional : Symbol(Optional, Decl(library.d.ts, 1, 78))
+>Optional : Symbol(Optional, Decl(library.d.ts, 1, 78))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+type Invalid<T extends number> = Measure<"invalid"> & NumberOperator<"+", Measure<"invalid">, Measure<"invalid">, T>;
+>Invalid : Symbol(Invalid, Decl(library.d.ts, 2, 106))
+>T : Symbol(T, Decl(library.d.ts, 3, 13))
+>Measure : Symbol(Measure, Decl(library.d.ts, 0, 0))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
+>Measure : Symbol(Measure, Decl(library.d.ts, 0, 0))
+>Measure : Symbol(Measure, Decl(library.d.ts, 0, 0))
+>T : Symbol(T, Decl(library.d.ts, 3, 13))
+
+declare class Box { private tag: string; }
+>Box : Symbol(Box, Decl(library.d.ts, 3, 117))
+>tag : Symbol(Box.tag, Decl(library.d.ts, 5, 19))
+
+declare const instance: Invalid<number & Box>;
+>instance : Symbol(instance, Decl(library.d.ts, 6, 13))
+>Invalid : Symbol(Invalid, Decl(library.d.ts, 2, 106))
+>Box : Symbol(Box, Decl(library.d.ts, 3, 117))
+
+declare const precise: Invalid<1>;
+>precise : Symbol(precise, Decl(library.d.ts, 7, 13))
+>Invalid : Symbol(Invalid, Decl(library.d.ts, 2, 106))
+
+declare const callable: Invalid<number & { readonly run: () => void }>;
+>callable : Symbol(callable, Decl(library.d.ts, 8, 13))
+>Invalid : Symbol(Invalid, Decl(library.d.ts, 2, 106))
+>run : Symbol(run, Decl(library.d.ts, 8, 42))
+
+declare const wrong: Invalid<string>;
+>wrong : Symbol(wrong, Decl(library.d.ts, 9, 13))
+>Invalid : Symbol(Invalid, Decl(library.d.ts, 2, 106))
+
+declare const ambiguous: Length & NumberOperator<"+", Length, Length, number>;
+>ambiguous : Symbol(ambiguous, Decl(library.d.ts, 10, 13))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+=== use.ts ===
+const raw: Optional = 1;
+>raw : Symbol(raw, Decl(use.ts, 0, 5))
+>Optional : Symbol(Optional, Decl(library.d.ts, 1, 78))
+
+const forged: Length = raw + raw;
+>forged : Symbol(forged, Decl(use.ts, 1, 5))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>raw : Symbol(raw, Decl(use.ts, 0, 5))
+>raw : Symbol(raw, Decl(use.ts, 0, 5))
+
+const object = instance + instance;
+>object : Symbol(object, Decl(use.ts, 2, 5))
+>instance : Symbol(instance, Decl(library.d.ts, 6, 13))
+>instance : Symbol(instance, Decl(library.d.ts, 6, 13))
+
+const literal = precise + precise;
+>literal : Symbol(literal, Decl(use.ts, 3, 5))
+>precise : Symbol(precise, Decl(library.d.ts, 7, 13))
+>precise : Symbol(precise, Decl(library.d.ts, 7, 13))
+
+const method = callable + callable;
+>method : Symbol(method, Decl(use.ts, 4, 5))
+>callable : Symbol(callable, Decl(library.d.ts, 8, 13))
+>callable : Symbol(callable, Decl(library.d.ts, 8, 13))
+
+const nonNumeric = wrong + wrong;
+>nonNumeric : Symbol(nonNumeric, Decl(use.ts, 5, 5))
+>wrong : Symbol(wrong, Decl(library.d.ts, 9, 13))
+>wrong : Symbol(wrong, Decl(library.d.ts, 9, 13))
+
+const conflict = ambiguous + ambiguous;
+>conflict : Symbol(conflict, Decl(use.ts, 6, 5))
+>ambiguous : Symbol(ambiguous, Decl(library.d.ts, 10, 13))
+>ambiguous : Symbol(ambiguous, Decl(library.d.ts, 10, 13))
+
+declare const lengthValue: Length;
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+declare const box: { get value(): Length; set value(v: NoInfer<Length>) };
+>box : Symbol(box, Decl(use.ts, 9, 13))
+>value : Symbol(value, Decl(use.ts, 9, 20), Decl(use.ts, 9, 41))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>value : Symbol(value, Decl(use.ts, 9, 20), Decl(use.ts, 9, 41))
+>v : Symbol(v, Decl(use.ts, 9, 52))
+>NoInfer : Symbol(NoInfer, Decl(lib.es5.d.ts, --, --))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+(box.value) += lengthValue;
+>box.value : Symbol(value, Decl(use.ts, 9, 20), Decl(use.ts, 9, 41))
+>box : Symbol(box, Decl(use.ts, 9, 13))
+>value : Symbol(value, Decl(use.ts, 9, 20), Decl(use.ts, 9, 41))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+
+box["value"] += lengthValue;
+>box : Symbol(box, Decl(use.ts, 9, 13))
+>"value" : Symbol(value, Decl(use.ts, 9, 20), Decl(use.ts, 9, 41))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+
+declare const mixed: { get value(): number; set value(v: Length) };
+>mixed : Symbol(mixed, Decl(use.ts, 13, 13))
+>value : Symbol(value, Decl(use.ts, 13, 22), Decl(use.ts, 13, 43))
+>value : Symbol(value, Decl(use.ts, 13, 22), Decl(use.ts, 13, 43))
+>v : Symbol(v, Decl(use.ts, 13, 54))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+mixed["value"] += lengthValue;
+>mixed : Symbol(mixed, Decl(use.ts, 13, 13))
+>"value" : Symbol(value, Decl(use.ts, 13, 22), Decl(use.ts, 13, 43))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+
+declare const writeOnly: { set value(v: Length) };
+>writeOnly : Symbol(writeOnly, Decl(use.ts, 15, 13))
+>value : Symbol(value, Decl(use.ts, 15, 26))
+>v : Symbol(v, Decl(use.ts, 15, 37))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+writeOnly.value += lengthValue;
+>writeOnly.value : Symbol(value, Decl(use.ts, 15, 26))
+>writeOnly : Symbol(writeOnly, Decl(use.ts, 15, 13))
+>value : Symbol(value, Decl(use.ts, 15, 26))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+
+declare const choices: { x: number; y: Length };
+>choices : Symbol(choices, Decl(use.ts, 18, 13))
+>x : Symbol(x, Decl(use.ts, 18, 24))
+>y : Symbol(y, Decl(use.ts, 18, 35))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+declare const key: "x" | "y";
+>key : Symbol(key, Decl(use.ts, 19, 13))
+
+choices[key] += lengthValue;
+>choices : Symbol(choices, Decl(use.ts, 18, 13))
+>key : Symbol(key, Decl(use.ts, 19, 13))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+
+function genericResult<T>(input: Invalid<number & { readonly member: T }>) {
+>genericResult : Symbol(genericResult, Decl(use.ts, 20, 28))
+>T : Symbol(T, Decl(use.ts, 22, 23))
+>input : Symbol(input, Decl(use.ts, 22, 26))
+>Invalid : Symbol(Invalid, Decl(library.d.ts, 2, 106))
+>member : Symbol(member, Decl(use.ts, 22, 51))
+>T : Symbol(T, Decl(use.ts, 22, 23))
+
+    return input + input;
+>input : Symbol(input, Decl(use.ts, 22, 26))
+>input : Symbol(input, Decl(use.ts, 22, 26))
+}
+
+// A compatible redeclaration of a number method doesn't create a brand.
+type Formatted = number & { toFixed(format: string): string };
+>Formatted : Symbol(Formatted, Decl(use.ts, 24, 1))
+>toFixed : Symbol(toFixed, Decl(use.ts, 27, 27))
+>format : Symbol(format, Decl(use.ts, 27, 36))
+
+type Plain = number & { toFixed(digits: any): string } & NumberOperator<"+", Length, Formatted, Length>;
+>Plain : Symbol(Plain, Decl(use.ts, 27, 62))
+>toFixed : Symbol(toFixed, Decl(use.ts, 28, 23))
+>digits : Symbol(digits, Decl(use.ts, 28, 32))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>Formatted : Symbol(Formatted, Decl(use.ts, 24, 1))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+const plain: Plain = 1;
+>plain : Symbol(plain, Decl(use.ts, 29, 5))
+>Plain : Symbol(Plain, Decl(use.ts, 27, 62))
+
+const unbranded = lengthValue + plain;
+>unbranded : Symbol(unbranded, Decl(use.ts, 30, 5))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+>plain : Symbol(plain, Decl(use.ts, 29, 5))
+

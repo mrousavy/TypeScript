@@ -1,0 +1,89 @@
+use.ts(2,7): error TS2322: Type 'number' is not assignable to type 'Length'.
+  Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+use.ts(3,16): error TS2365: Operator '+' cannot be applied to types 'Invalid<number & Box>' and 'Invalid<number & Box>'.
+use.ts(4,17): error TS2365: Operator '+' cannot be applied to types 'Invalid<1>' and 'Invalid<1>'.
+use.ts(5,16): error TS2365: Operator '+' cannot be applied to types 'Invalid<number & { readonly run: () => void; }>' and 'Invalid<number & { readonly run: () => void; }>'.
+use.ts(6,20): error TS2365: Operator '+' cannot be applied to types 'Invalid<string>' and 'Invalid<string>'.
+use.ts(7,18): error TS2365: Operator '+' cannot be applied to types 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>' and 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>'.
+use.ts(15,1): error TS2322: Type 'number' is not assignable to type 'Length'.
+  Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+use.ts(17,1): error TS2322: Type 'number' is not assignable to type 'Length'.
+  Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+use.ts(21,1): error TS2322: Type 'number' is not assignable to type 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length>'.
+  Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+use.ts(24,12): error TS2365: Operator '+' cannot be applied to types 'Invalid<number & { readonly member: T; }>' and 'Invalid<number & { readonly member: T; }>'.
+use.ts(31,19): error TS2365: Operator '+' cannot be applied to types 'Length' and 'Plain'.
+
+
+==== library.d.ts (0 errors) ====
+    type Measure<Tag> = number & { readonly unit: Tag };
+    type Length = Measure<"length"> & NumberOperator<"+", Length, Length, Length>;
+    type Optional = number & { readonly unit?: "optional" } & NumberOperator<"+", Optional, Optional, Length>;
+    type Invalid<T extends number> = Measure<"invalid"> & NumberOperator<"+", Measure<"invalid">, Measure<"invalid">, T>;
+    
+    declare class Box { private tag: string; }
+    declare const instance: Invalid<number & Box>;
+    declare const precise: Invalid<1>;
+    declare const callable: Invalid<number & { readonly run: () => void }>;
+    declare const wrong: Invalid<string>;
+    declare const ambiguous: Length & NumberOperator<"+", Length, Length, number>;
+    
+==== use.ts (11 errors) ====
+    const raw: Optional = 1;
+    const forged: Length = raw + raw;
+          ~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Length'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+    const object = instance + instance;
+                   ~~~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Invalid<number & Box>' and 'Invalid<number & Box>'.
+    const literal = precise + precise;
+                    ~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Invalid<1>' and 'Invalid<1>'.
+    const method = callable + callable;
+                   ~~~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Invalid<number & { readonly run: () => void; }>' and 'Invalid<number & { readonly run: () => void; }>'.
+    const nonNumeric = wrong + wrong;
+                       ~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Invalid<string>' and 'Invalid<string>'.
+    const conflict = ambiguous + ambiguous;
+                     ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>' and 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length> & NumberOperator<"+", Length, Length, number>'.
+    
+    declare const lengthValue: Length;
+    declare const box: { get value(): Length; set value(v: NoInfer<Length>) };
+    (box.value) += lengthValue;
+    box["value"] += lengthValue;
+    
+    declare const mixed: { get value(): number; set value(v: Length) };
+    mixed["value"] += lengthValue;
+    ~~~~~~~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Length'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+    declare const writeOnly: { set value(v: Length) };
+    writeOnly.value += lengthValue;
+    ~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Length'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+    
+    declare const choices: { x: number; y: Length };
+    declare const key: "x" | "y";
+    choices[key] += lengthValue;
+    ~~~~~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length>'.
+!!! error TS2322:   Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
+    
+    function genericResult<T>(input: Invalid<number & { readonly member: T }>) {
+        return input + input;
+               ~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Invalid<number & { readonly member: T; }>' and 'Invalid<number & { readonly member: T; }>'.
+    }
+    
+    // A compatible redeclaration of a number method doesn't create a brand.
+    type Formatted = number & { toFixed(format: string): string };
+    type Plain = number & { toFixed(digits: any): string } & NumberOperator<"+", Length, Formatted, Length>;
+    const plain: Plain = 1;
+    const unbranded = lengthValue + plain;
+                      ~~~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Length' and 'Plain'.
+    

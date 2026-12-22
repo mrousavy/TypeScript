@@ -1038,6 +1038,11 @@ var CompletionGlobalTypeDecls = []fourslash.CompletionsExpectedItem{
 		SortText: new(string(ls.SortTextGlobalsOrKeywords)),
 	},
 	&lsproto.CompletionItem{
+		Label:    "NumberOperator",
+		Kind:     new(lsproto.CompletionItemKindInterface),
+		SortText: new(string(ls.SortTextGlobalsOrKeywords)),
+	},
+	&lsproto.CompletionItem{
 		Label:    "ArrayBuffer",
 		Kind:     new(lsproto.CompletionItemKindVariable),
 		SortText: new(string(ls.SortTextGlobalsOrKeywords)),

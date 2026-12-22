@@ -1,0 +1,185 @@
+//// [tests/cases/compiler/numberOperatorChecking.ts] ////
+
+=== use.ts ===
+declare const tag: unique symbol;
+>tag : unique symbol
+
+type Unit<K> = number & { readonly [tag]: K };
+>Unit : Unit<K>
+>[tag] : K
+>tag : unique symbol
+
+type Span = Unit<"span">
+>Span : Span
+
+    & NumberOperator<"+", Span, Span, Span>
+    & NumberOperator<"*", Span, number, Span>;
+type Instant = Unit<"instant">
+>Instant : Instant
+
+    & NumberOperator<"+", Instant, Span, Instant>
+    & NumberOperator<"-", Instant, Instant, Span>;
+type Count = Unit<"count">;
+>Count : Count
+
+declare const span: Span, time: Instant, count: Count;
+>span : Span
+>time : Instant
+>count : Count
+
+declare const either: Span | Instant, maybe: Span | Count;
+>either : Instant | Span
+>maybe : Count | Span
+
+const sum: Span = span + span;
+>sum : Span
+>span + span : Span
+>span : Span
+>span : Span
+
+const moved: Instant = time + span;
+>moved : Instant
+>time + span : Instant
+>time : Instant
+>span : Span
+
+const mixed = either + span;
+>mixed : Instant | Span
+>either + span : Instant | Span
+>either : Instant | Span
+>span : Span
+
+const missing = maybe + span;
+>missing : any
+>maybe + span : any
+>maybe : Count | Span
+>span : Span
+
+const wrongOrder = span + time;
+>wrongOrder : any
+>span + time : any
+>span : Span
+>time : Instant
+
+const noScalar = span + 1;
+>noScalar : any
+>span + 1 : any
+>span : Span
+>1 : 1
+
+const wrongUnit = span * count;
+>wrongUnit : any
+>span * count : any
+>span : Span
+>count : Count
+
+const identity: Span = count;
+>identity : Span
+>count : Count
+
+const literal: Span = 1;
+>literal : Span
+>1 : 1
+
+let elapsed = span;
+>elapsed : Span
+>span : Span
+
+elapsed += span;
+>elapsed += span : Span
+>elapsed : Span
+>span : Span
+
+let position = time;
+>position : Instant
+>time : Instant
+
+position -= time;
+>position -= time : Span
+>position : Instant
+>time : Instant
+
+function preserve<T extends Span>(x: T): T {
+>preserve : <T extends Span>(x: T) => T
+>x : T
+
+    return x + x;
+>x + x : Span
+>x : T
+>x : T
+}
+
+function accumulate(values: Span[]) {
+>accumulate : (values: Span[]) => Span
+>values : Span[]
+
+    let total = span;
+>total : Span
+>span : Span
+
+    for (const value of values) total = total + value;
+>value : Span
+>values : Span[]
+>total = total + value : Span
+>total : Span
+>total + value : Span
+>total : Span
+>value : Span
+
+    return total;
+>total : Span
+}
+
+function invalidLoop(repeat: boolean) {
+>invalidLoop : (repeat: boolean) => Span
+>repeat : boolean
+
+    let total;
+>total : any
+
+    total = span;
+>total = span : Span
+>total : any
+>span : Span
+
+    while (repeat) total = total + count;
+>repeat : boolean
+>total = total + count : any
+>total : any
+>total + count : any
+>total : Span
+>count : Count
+
+    return total;
+>total : Span
+}
+
+function partialLoop(repeat: boolean) {
+>partialLoop : (repeat: boolean) => Span
+>repeat : boolean
+
+    let total;
+>total : any
+
+    total = span;
+>total = span : Span
+>total : any
+>span : Span
+
+    while (repeat) total = total + maybe;
+>repeat : boolean
+>total = total + maybe : any
+>total : any
+>total + maybe : any
+>total : Span
+>maybe : Count | Span
+
+    return total;
+>total : Span
+}
+const outsideLoop = span + maybe;
+>outsideLoop : any
+>span + maybe : any
+>span : Span
+>maybe : Count | Span
+
