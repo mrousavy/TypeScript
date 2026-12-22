@@ -12,6 +12,7 @@ use.ts(17,1): error TS2322: Type 'number' is not assignable to type 'Length'.
 use.ts(21,1): error TS2322: Type 'number' is not assignable to type 'number & { readonly unit: "length"; } & NumberOperator<"+", Length, Length, Length>'.
   Type 'number' is not assignable to type '{ readonly unit: "length"; }'.
 use.ts(24,12): error TS2365: Operator '+' cannot be applied to types 'Invalid<number & { readonly member: T; }>' and 'Invalid<number & { readonly member: T; }>'.
+use.ts(31,19): error TS2365: Operator '+' cannot be applied to types 'Length' and 'Plain'.
 
 
 ==== library.d.ts (0 errors) ====
@@ -27,7 +28,7 @@ use.ts(24,12): error TS2365: Operator '+' cannot be applied to types 'Invalid<nu
     declare const wrong: Invalid<string>;
     declare const ambiguous: Length & NumberOperator<"+", Length, Length, number>;
     
-==== use.ts (10 errors) ====
+==== use.ts (11 errors) ====
     const raw: Optional = 1;
     const forged: Length = raw + raw;
           ~~~~~~
@@ -77,4 +78,12 @@ use.ts(24,12): error TS2365: Operator '+' cannot be applied to types 'Invalid<nu
                ~~~~~~~~~~~~~
 !!! error TS2365: Operator '+' cannot be applied to types 'Invalid<number & { readonly member: T; }>' and 'Invalid<number & { readonly member: T; }>'.
     }
+    
+    // A compatible redeclaration of a number method doesn't create a brand.
+    type Formatted = number & { toFixed(format: string): string };
+    type Plain = number & { toFixed(digits: any): string } & NumberOperator<"+", Length, Formatted, Length>;
+    const plain: Plain = 1;
+    const unbranded = lengthValue + plain;
+                      ~~~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Length' and 'Plain'.
     

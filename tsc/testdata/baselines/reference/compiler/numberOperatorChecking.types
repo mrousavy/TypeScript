@@ -154,3 +154,32 @@ function invalidLoop(repeat: boolean) {
 >total : Span
 }
 
+function partialLoop(repeat: boolean) {
+>partialLoop : (repeat: boolean) => Span
+>repeat : boolean
+
+    let total;
+>total : any
+
+    total = span;
+>total = span : Span
+>total : any
+>span : Span
+
+    while (repeat) total = total + maybe;
+>repeat : boolean
+>total = total + maybe : any
+>total : any
+>total + maybe : any
+>total : Span
+>maybe : Count | Span
+
+    return total;
+>total : Span
+}
+const outsideLoop = span + maybe;
+>outsideLoop : any
+>span + maybe : any
+>span : Span
+>maybe : Count | Span
+

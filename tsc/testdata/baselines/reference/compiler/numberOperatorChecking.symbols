@@ -177,3 +177,28 @@ function invalidLoop(repeat: boolean) {
 >total : Symbol(total, Decl(use.ts, 38, 7))
 }
 
+function partialLoop(repeat: boolean) {
+>partialLoop : Symbol(partialLoop, Decl(use.ts, 42, 1))
+>repeat : Symbol(repeat, Decl(use.ts, 44, 21))
+
+    let total;
+>total : Symbol(total, Decl(use.ts, 45, 7))
+
+    total = span;
+>total : Symbol(total, Decl(use.ts, 45, 7))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+
+    while (repeat) total = total + maybe;
+>repeat : Symbol(repeat, Decl(use.ts, 44, 21))
+>total : Symbol(total, Decl(use.ts, 45, 7))
+>total : Symbol(total, Decl(use.ts, 45, 7))
+>maybe : Symbol(maybe, Decl(use.ts, 10, 37))
+
+    return total;
+>total : Symbol(total, Decl(use.ts, 45, 7))
+}
+const outsideLoop = span + maybe;
+>outsideLoop : Symbol(outsideLoop, Decl(use.ts, 50, 5))
+>span : Symbol(span, Decl(use.ts, 9, 13))
+>maybe : Symbol(maybe, Decl(use.ts, 10, 37))
+

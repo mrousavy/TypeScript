@@ -43,3 +43,9 @@ choices[key] += lengthValue;
 function genericResult<T>(input: Invalid<number & { readonly member: T }>) {
     return input + input;
 }
+
+// A compatible redeclaration of a number method doesn't create a brand.
+type Formatted = number & { toFixed(format: string): string };
+type Plain = number & { toFixed(digits: any): string } & NumberOperator<"+", Length, Formatted, Length>;
+const plain: Plain = 1;
+const unbranded = lengthValue + plain;

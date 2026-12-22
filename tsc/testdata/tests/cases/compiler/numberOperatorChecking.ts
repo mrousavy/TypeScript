@@ -47,3 +47,11 @@ function invalidLoop(repeat: boolean) {
     while (repeat) total = total + count;
     return total;
 }
+
+function partialLoop(repeat: boolean) {
+    let total;
+    total = span;
+    while (repeat) total = total + maybe;
+    return total;
+}
+const outsideLoop = span + maybe;

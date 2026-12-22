@@ -15,9 +15,11 @@ use.ts(26,1): error TS2322: Type 'Span' is not assignable to type 'Instant'.
 use.ts(29,5): error TS2322: Type 'Span' is not assignable to type 'T'.
   'Span' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Span'.
 use.ts(41,28): error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count'.
+use.ts(48,28): error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count | Span'.
+use.ts(51,21): error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count | Span'.
 
 
-==== use.ts (9 errors) ====
+==== use.ts (11 errors) ====
     declare const tag: unique symbol;
     type Unit<K> = number & { readonly [tag]: K };
     type Span = Unit<"span">
@@ -87,4 +89,16 @@ use.ts(41,28): error TS2365: Operator '+' cannot be applied to types 'Span' and 
 !!! error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count'.
         return total;
     }
+    
+    function partialLoop(repeat: boolean) {
+        let total;
+        total = span;
+        while (repeat) total = total + maybe;
+                               ~~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count | Span'.
+        return total;
+    }
+    const outsideLoop = span + maybe;
+                        ~~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types 'Span' and 'Count | Span'.
     

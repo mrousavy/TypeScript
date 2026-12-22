@@ -172,3 +172,27 @@ function genericResult<T>(input: Invalid<number & { readonly member: T }>) {
 >input : Symbol(input, Decl(use.ts, 22, 26))
 }
 
+// A compatible redeclaration of a number method doesn't create a brand.
+type Formatted = number & { toFixed(format: string): string };
+>Formatted : Symbol(Formatted, Decl(use.ts, 24, 1))
+>toFixed : Symbol(toFixed, Decl(use.ts, 27, 27))
+>format : Symbol(format, Decl(use.ts, 27, 36))
+
+type Plain = number & { toFixed(digits: any): string } & NumberOperator<"+", Length, Formatted, Length>;
+>Plain : Symbol(Plain, Decl(use.ts, 27, 62))
+>toFixed : Symbol(toFixed, Decl(use.ts, 28, 23))
+>digits : Symbol(digits, Decl(use.ts, 28, 32))
+>NumberOperator : Symbol(NumberOperator, Decl(lib.es5.d.ts, --, --))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+>Formatted : Symbol(Formatted, Decl(use.ts, 24, 1))
+>Length : Symbol(Length, Decl(library.d.ts, 0, 52))
+
+const plain: Plain = 1;
+>plain : Symbol(plain, Decl(use.ts, 29, 5))
+>Plain : Symbol(Plain, Decl(use.ts, 27, 62))
+
+const unbranded = lengthValue + plain;
+>unbranded : Symbol(unbranded, Decl(use.ts, 30, 5))
+>lengthValue : Symbol(lengthValue, Decl(use.ts, 8, 13))
+>plain : Symbol(plain, Decl(use.ts, 29, 5))
+

@@ -151,3 +151,24 @@ function genericResult<T>(input: Invalid<number & { readonly member: T }>) {
 >input : Invalid<number & { readonly member: T; }>
 }
 
+// A compatible redeclaration of a number method doesn't create a brand.
+type Formatted = number & { toFixed(format: string): string };
+>Formatted : Formatted
+>toFixed : (format: string) => string
+>format : string
+
+type Plain = number & { toFixed(digits: any): string } & NumberOperator<"+", Length, Formatted, Length>;
+>Plain : Plain
+>toFixed : (digits: any) => string
+>digits : any
+
+const plain: Plain = 1;
+>plain : Plain
+>1 : 1
+
+const unbranded = lengthValue + plain;
+>unbranded : any
+>lengthValue + plain : any
+>lengthValue : Length
+>plain : Plain
+
